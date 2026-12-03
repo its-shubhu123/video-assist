@@ -49,17 +49,48 @@ An end-to-end AI-powered meeting companion that ingests audio/video (local files
                                   │
                                   ▼
                          [ PDF / TXT Export ]
-## repo structure
+```
 
-├── .gitignore             # Ignored files, virtual environments, and cache
-├── requirements.txt       # Project dependencies
+---
+
+## Repo structure
+
+```text
 ├── app.py                 # Streamlit web application frontend
-├── audio_processor.py     # Audio manipulation, slicing, and conversion
-├── extractor.py           # Ingestion logic for YouTube/URLs and uploads
-├── main.py                # Core orchestration script / CLI entrypoint
-├── rag_engine.py          # RAG pipeline logic and LangChain LCEL chains
-├── summarizer.py          # Meeting summarization and action items extractor
-├── test.py                # Unit and integration tests
-├── transcriber.py         # Whisper ASR transcription & translation
-└── vector_store.py        # ChromaDB setup and embedding management
+├── main.py                # CLI entrypoint / pipeline orchestration
+├── test.py                # Smoke test for the pipeline
+├── requirements.txt       # Python dependencies
+├── packages.txt           # System packages (ffmpeg) for Streamlit Cloud
+├── .env.example           # Environment variables template
+├── core/
+│   ├── transcriber.py     # Whisper / Sarvam transcription
+│   ├── summarizer.py      # Title and summary generation
+│   ├── extractor.py       # Action items, decisions, open questions
+│   ├── rag_engine.py      # RAG chain and Q&A
+│   └── vector_store.py    # ChromaDB setup and embeddings
+└── utils/
+    └── audio_processor.py # Download, convert and chunk audio
+```
 
+---
+
+## Run locally
+
+```bash
+pip install -r requirements.txt   # also install ffmpeg on your system
+cp .env.example .env              # add MISTRAL_API_KEY (and SARVAM_API_KEY for hinglish)
+streamlit run app.py
+```
+
+## Deploy on Streamlit Community Cloud
+
+1. Push this repo to GitHub.
+2. At [share.streamlit.io](https://share.streamlit.io), create a new app from this repo with `app.py` as the main file.
+3. Under **Advanced settings -> Secrets**, add:
+   ```toml
+   MISTRAL_API_KEY = "your-key"
+   SARVAM_API_KEY = "your-key"   # only needed for hinglish
+   ```
+4. `packages.txt` installs ffmpeg automatically.
+
+Note: the free tier has limited memory. If torch + Whisper + sentence-transformers don't fit, set `WHISPER_MODEL=tiny` or host on a larger machine (Hugging Face Space, VM).
