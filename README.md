@@ -1,4 +1,4 @@
-# 🎙️ AI Meeting Assistant & Intelligence System
+# 🎙️ AI Meeting Assistant & Intelligence System using RAG
 
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.35+-FF4B4B?style=flat&logo=streamlit&logoColor=white)](https://streamlit.io/)
