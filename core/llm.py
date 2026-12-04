@@ -5,7 +5,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 
 # gemini-2.5-flash is available on the free tier. For higher free-tier request
 # limits at slightly lower quality, set GEMINI_MODEL=gemini-2.5-flash-lite.
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
 
 def get_llm(temperature: float = 0.3) -> ChatGoogleGenerativeAI:
