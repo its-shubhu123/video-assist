@@ -11,19 +11,18 @@
 [![Whisper](https://img.shields.io/badge/ASR-OpenAI_Whisper-00A67E?style=flat&logo=openai&logoColor=white)](https://github.com/openai/whisper)
 [![Vector Store](https://img.shields.io/badge/Vector_DB-ChromaDB-6A0DAD?style=flat)](https://www.trychroma.com/)
 
-An end-to-end AI-powered meeting companion that ingests audio/video (local files or YouTube URLs), performs local multi-lingual speech-to-text transcription, generates structured summaries, and provides an interactive Retrieval-Augmented Generation (RAG) interface to chat with meeting transcripts.
+An end-to-end AI-powered meeting companion that ingests audio/video (uploaded files or YouTube URLs), transcribes the speech (Whisper locally, or Sarvam AI for Hinglish), generates structured summaries, and provides an interactive Retrieval-Augmented Generation (RAG) interface to chat with meeting transcripts.
 
 ---
 
 ## ✨ Features
 
-- 📥 **Flexible Audio Extraction:** Download audio directly from YouTube URLs (`yt-dlp`) or upload local audio/video files.
+- 📥 **Flexible Audio Input:** Upload audio/video files, or download from a YouTube URL (`yt-dlp`). On the hosted app YouTube often blocks downloads (403), so uploading a file is more reliable.
 - 🔊 **Audio Preprocessing:** Format normalization, segment chunking, and conversion via `pydub` and `ffmpeg`.
-- 🗣️ **Local Speech-to-Text:** High-accuracy offline transcription powered by **OpenAI Whisper** (runs on CPU/GPU via PyTorch).
-- 🌐 **Translation Support:** Automatic Hindi-to-English (and multi-language) translation pipelines.
-- 🧠 **Smart Summarization:** Generates executive summaries, key decisions, and action items using **Google Gemini** (free tier) via LangChain LCEL.
+- 🗣️ **Speech-to-Text:** English transcription with **OpenAI Whisper** (runs locally on CPU/GPU via PyTorch).
+- 🌐 **Hinglish Support:** Hindi/Hinglish audio is transcribed and translated to English with **Sarvam AI** (needs `SARVAM_API_KEY`).
+- 🧠 **Smart Summarization:** Generates a title, summary, key decisions, action items and open questions using **Google Gemini** (free tier) via LangChain LCEL.
 - 💬 **RAG-Powered Meeting Q&A:** Vector search powered by **ChromaDB** and **HuggingFace Sentence Transformers** for grounded contextual answering.
-- 📄 **Export Capabilities:** One-click export of transcripts, summaries, and action points to **PDF** and **TXT**.
 - 💻 **Interactive UI:** Clean, reactive dashboard built with **Streamlit**.
 
 ---
@@ -31,28 +30,25 @@ An end-to-end AI-powered meeting companion that ingests audio/video (local files
 ## 🏗️ System Architecture
 
 ```text
-[ YouTube URL / Local Audio ]
+[ YouTube URL / Uploaded File ]
               │
               ▼
-    [ extractor.py ] ──> [ audio_processor.py ] (FFmpeg / pydub)
+    [ audio_processor.py ] (yt-dlp / FFmpeg / pydub)
                                   │
                                   ▼
                         [ transcriber.py ] (Whisper Local ASR)
                                   │
                    ┌──────────────┴──────────────┐
                    ▼                             ▼
-        [ summarizer.py ]              [ vector_store.py ]
-      (Gemini Key Insights)           (Sentence Transformers + ChromaDB)
-                   │                             │
-                   │                             ▼
-                   │                     [ rag_engine.py ]
-                   │                  (Contextual Chat / LCEL)
+   [ summarizer.py ]              [ vector_store.py ]
+   [ extractor.py ]        (Sentence Transformers + ChromaDB)
+ (Gemini: summary, action                 │
+  items, decisions, questions)            ▼
+                   │              [ rag_engine.py ]
+                   │           (Contextual Chat / LCEL)
                    └──────────────┬──────────────┘
                                   ▼
                         [ app.py / main.py ] (Streamlit UI / CLI)
-                                  │
-                                  ▼
-                         [ PDF / TXT Export ]
 ```
 
 ---
@@ -97,5 +93,7 @@ streamlit run app.py
    SARVAM_API_KEY = "your-key"   # only needed for hinglish
    ```
 4. `packages.txt` installs ffmpeg automatically.
+
+YouTube links usually fail on Streamlit Cloud with `403 Forbidden` because YouTube blocks cloud servers. Use the file uploader instead.
 
 Note: the free tier has limited memory. If torch + Whisper + sentence-transformers don't fit, set `WHISPER_MODEL=tiny` or host on a larger machine (Hugging Face Space, VM).
