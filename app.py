@@ -1,5 +1,6 @@
 import os
 import tempfile
+import traceback
 
 import streamlit as st
 import time
@@ -403,8 +404,16 @@ if run_btn:
                 chunks = process_input(source.strip())
             update_step("audio", "done")
 
+            if not chunks:
+                raise ValueError("No audio could be extracted from this file.")
+
             update_step("transcript", "active")
             transcript = transcribe_all(chunks, language)
+            if not transcript.strip():
+                raise ValueError(
+                    "No speech was detected in the audio, so there is nothing to transcribe. "
+                    "Check that the file has audible speech (webcam recordings are often silent)."
+                )
             update_step("transcript", "done")
 
             update_step("title", "active")
@@ -441,13 +450,20 @@ if run_btn:
             st.rerun()
 
         except Exception as e:
+            failed_step = next(
+                (k for k, v in st.session_state.pipeline_steps.items() if v == "active"), None
+            )
             for k in ["audio","transcript","title","summary","extract","rag"]:
                 if st.session_state.pipeline_steps.get(k) == "active":
                     st.session_state.pipeline_steps[k] = "pending"
             msg = f"❌ Error: {e}"
+            if failed_step:
+                msg += f"\n\n(failed during the **{failed_step}** step)"
             if "403" in str(e) or "Forbidden" in str(e):
                 msg += "\n\nYouTube blocked the download (common on cloud servers). Please upload the audio/video file instead."
             progress_placeholder.error(msg)
+            with st.expander("Technical details"):
+                st.code(traceback.format_exc())
 
 # ── Results ──────────────────────────────────────────────────────────────────────
 if st.session_state.result:
