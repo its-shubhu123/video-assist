@@ -1,5 +1,9 @@
 # 🎙️ AI Meeting Assistant & Intelligence System using RAG
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Open_App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://video-assist-culeb7jwnys8a2ef6cwmlb.streamlit.app/)
+
+🚀 **Live demo:** https://video-assist-culeb7jwnys8a2ef6cwmlb.streamlit.app/
+
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.35+-FF4B4B?style=flat&logo=streamlit&logoColor=white)](https://streamlit.io/)
 [![LangChain](https://img.shields.io/badge/LangChain-LCEL-000000?style=flat)](https://www.langchain.com/)
