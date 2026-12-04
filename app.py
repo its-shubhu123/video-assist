@@ -1,3 +1,6 @@
+import os
+import tempfile
+
 import streamlit as st
 import time
 from dotenv import load_dotenv
@@ -336,7 +339,15 @@ with st.sidebar:
     st.markdown("---")
 
     st.markdown('<span class="badge badge-purple">Input</span>', unsafe_allow_html=True)
-    source = st.text_input("YouTube URL or File Path", placeholder="https://youtube.com/watch?v=... or /path/to/file.mp4")
+    uploaded = st.file_uploader(
+        "Upload audio / video",
+        type=["mp3", "wav", "m4a", "aac", "ogg", "flac", "mp4", "mkv", "mov", "webm", "mpeg", "mpga"],
+    )
+    source = st.text_input(
+        "…or YouTube URL",
+        placeholder="https://youtube.com/watch?v=...",
+        help="YouTube often blocks downloads from cloud servers (403). If it fails, upload the file instead.",
+    )
 
     language = st.selectbox("Language", ["english", "hinglish"], index=0)
 
@@ -362,8 +373,8 @@ st.markdown("---")
 
 # ── Run Pipeline ────────────────────────────────────────────────────────────────
 if run_btn:
-    if not source.strip():
-        st.error("Please enter a YouTube URL or file path.")
+    if uploaded is None and not source.strip():
+        st.error("Please upload a file or enter a YouTube URL.")
     else:
         st.session_state.pipeline_done = False
         st.session_state.result = None
@@ -380,7 +391,16 @@ if run_btn:
                 st.info("⚙️ Pipeline running — see sidebar for live status…")
 
             update_step("audio", "active")
-            chunks = process_input(source)
+            if uploaded is not None:
+                # Save the upload to disk; the pipeline works on file paths.
+                suffix = os.path.splitext(uploaded.name)[1] or ".mp4"
+                tmp_dir = tempfile.mkdtemp(prefix="upload_")
+                input_path = os.path.join(tmp_dir, "input" + suffix)
+                with open(input_path, "wb") as f:
+                    f.write(uploaded.getbuffer())
+                chunks = process_input(input_path)
+            else:
+                chunks = process_input(source.strip())
             update_step("audio", "done")
 
             update_step("transcript", "active")
@@ -424,7 +444,10 @@ if run_btn:
             for k in ["audio","transcript","title","summary","extract","rag"]:
                 if st.session_state.pipeline_steps.get(k) == "active":
                     st.session_state.pipeline_steps[k] = "pending"
-            progress_placeholder.error(f"❌ Error: {e}")
+            msg = f"❌ Error: {e}"
+            if "403" in str(e) or "Forbidden" in str(e):
+                msg += "\n\nYouTube blocked the download (common on cloud servers). Please upload the audio/video file instead."
+            progress_placeholder.error(msg)
 
 # ── Results ──────────────────────────────────────────────────────────────────────
 if st.session_state.result:
@@ -535,7 +558,7 @@ else:
             Ready to Analyse
         </div>
         <div style="color:var(--text-muted);font-size:0.85rem;max-width:380px;line-height:1.7">
-            Paste a YouTube URL or local file path in the sidebar, choose your language, and hit <strong>Analyse</strong> to get started.
+            Upload an audio/video file (or paste a YouTube URL) in the sidebar, choose your language, and hit <strong>Analyse</strong> to get started.
         </div>
         <div style="margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap;justify-content:center">
             <span class="badge badge-purple">Transcription</span>
